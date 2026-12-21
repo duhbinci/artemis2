@@ -1,0 +1,108 @@
+# Project TODO
+
+This is the implementation and validation checklist for the Artemis 2 RGB
+plugin. Checkboxes indicate repository work that has actually been completed;
+a successful compile alone does not count as working hardware support.
+
+## Scope
+
+### Pass 1
+
+- [ ] Synchronize the Colorful motherboard lighting with Artemis effects.
+- [ ] Expose motherboard-connected 5V ARGB header lighting as controllable zones.
+- [ ] Synchronize the AJAZZ AK820 Pro keyboard over wired USB.
+- [ ] Keep updates synchronized across the motherboard and keyboard.
+- [ ] Support safe disconnect/reconnect and device shutdown.
+
+### Deferred / out of scope
+
+- [ ] Pass 2: Kingston RAM RGB support (known to work in SignalRGB).
+- [ ] Fan speed, PWM, RPM, and fan-curve control (not part of this project).
+
+## Foundation and build
+
+- [x] Create the Artemis plugin repository and project scaffold.
+- [x] Add the Colorful controller identity (VID:PID `2F4C:1018`).
+- [x] Add read-only HID discovery for matching controller interfaces.
+- [x] Add hardware notes documenting known facts and unverified assumptions.
+- [x] Align the direct HidSharp dependency with Artemis Core's minimum version (`2.6.4`).
+- [ ] Verify the GitHub Actions build succeeds after the HidSharp update.
+- [ ] Resolve any remaining build, packaging, or Artemis API compatibility errors.
+- [ ] Implement and register a working Artemis device provider.
+- [ ] Verify the plugin loads and unloads cleanly in Artemis 2.
+
+## Colorful motherboard controller
+
+Target board: COLORFIRE B850M-MEOW WIFI7 (V14), USB VID:PID `2F4C:1018`.
+
+- [x] Identify the motherboard model and USB controller identity.
+- [x] Enumerate matching HID interfaces without sending reports.
+- [ ] Obtain the Nollie/SignalRGB reference file `Colorful_Motherboard_Controller.js`.
+- [ ] Inspect the reference implementation and identify the correct HID interface.
+- [ ] Port the documented initialization and communication sequence.
+- [ ] Implement RGB frame construction and writes from Artemis LED colors.
+- [ ] Identify onboard lighting zones and their LED counts.
+- [ ] Determine the motherboard 5V ARGB header behavior and LED mapping.
+- [ ] Verify disconnect, reconnect, error handling, and safe shutdown.
+- [ ] Test motherboard lighting with static colors and animated Artemis effects.
+
+## MONTECH SKY 3 case lighting
+
+The horizon strip and case fans are expected to follow the motherboard ARGB
+header only if the case hub's motherboard-sync input is connected to that
+header. This wiring has not yet been confirmed.
+
+- [ ] Confirm whether the case hub's 3-pin 5V ARGB sync lead is connected to a motherboard header or the case lighting is controlled only by the case button.
+- [ ] If motherboard-connected, identify the exact header and total LED count.
+- [ ] Verify the horizon strip and hub-connected fans respond to Artemis effects.
+- [ ] Document the final zone name, LED count, and physical mapping.
+
+## AJAZZ AK820 Pro keyboard
+
+Keep the keyboard transport separate from the motherboard controller. Do not
+send guessed HID reports; verify the exact hardware revision and protocol first.
+
+- [ ] Confirm the exact AK820 Pro hardware revision and wired USB mode.
+- [ ] Capture the keyboard's USB VID:PID and HID interface details on Windows.
+- [ ] Inspect community driver implementations and any available SignalRGB driver.
+- [ ] Verify protocol behavior and licensing before porting code.
+- [ ] Identify the lighting HID interface and report format.
+- [ ] Implement keyboard initialization and RGB frame updates.
+- [ ] Map physical keys to Artemis LEDs.
+- [ ] Handle USB disconnect/reconnect and safe shutdown.
+- [ ] Test static colors, per-key output, and synchronized Artemis effects.
+
+## Artemis integration and effects
+
+- [ ] Confirm the supported Artemis device-provider and RGB device APIs for the current SDK.
+- [ ] Expose the motherboard and keyboard as discoverable Artemis devices.
+- [ ] Define stable LED layouts and mappings for each device.
+- [ ] Map Artemis effect output to both device transports.
+- [ ] Keep update timing coordinated without blocking Artemis's update loop.
+- [ ] Handle device removal, reconnect, and provider disable/enable.
+- [ ] Verify cleanup releases HID handles and restores a safe lighting state.
+
+## Packaging, installation, and validation
+
+- [ ] Produce a successful Windows x64 Release build.
+- [ ] Generate the Artemis-installable plugin package.
+- [ ] Install the package into Artemis 2 and verify it appears/enables correctly.
+- [ ] Document where to install the plugin and how to locate the devices in Artemis.
+- [ ] Document a simple first-color test for each device.
+- [ ] Validate motherboard zones and the MONTECH case lighting.
+- [ ] Validate wired keyboard RGB control.
+- [ ] Validate synchronized effects across motherboard lighting and keyboard.
+- [ ] Publish a GitHub release with the package and test instructions.
+
+## Inputs needed to unblock hardware work
+
+- [ ] Provide `Colorful_Motherboard_Controller.js` from the Nollie/SignalRGB driver project.
+- [ ] Confirm the MONTECH SKY 3 hub's motherboard-sync wiring versus case-button-only control.
+- [ ] Provide the keyboard's Windows USB hardware IDs and confirm the exact AK820 Pro revision / wired connection.
+
+## Current milestone
+
+The repository scaffold, Colorful controller identity, read-only HID discovery,
+and HidSharp dependency correction are committed. The build triggered by the
+dependency correction still needs to be checked. No hardware write protocol or
+working Artemis device provider is claimed yet.
