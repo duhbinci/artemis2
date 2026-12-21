@@ -4,18 +4,19 @@ using RGB.NET.Core;
 namespace Artemis.Plugins.Colorful.RGB;
 
 /// <summary>
-/// RGB.NET device representing the Colorful motherboard controller's two ARGB
-/// header channels. Channel 1 LEDs are on the first row, channel 2 on the second.
+/// RGB.NET device representing the Colorful motherboard controller's ARGB
+/// header channels. Each channel is rendered on its own row.
 /// </summary>
 internal sealed class ColorfulRgbDevice : AbstractRGBDevice<ColorfulDeviceInfo>
 {
     public ColorfulRgbDevice(ColorfulDeviceInfo deviceInfo, IUpdateQueue updateQueue)
         : base(deviceInfo, updateQueue)
     {
+        ColorfulDeviceConfiguration configuration = deviceInfo.Configuration;
         int ledIndex = 0;
-        for (int channelIndex = 0; channelIndex < ColorfulDeviceConfiguration.Channels.Length; channelIndex++)
+        for (int channelIndex = 0; channelIndex < configuration.Channels.Count; channelIndex++)
         {
-            ColorfulChannel channel = ColorfulDeviceConfiguration.Channels[channelIndex];
+            ColorfulChannel channel = configuration.Channels[channelIndex];
             for (int i = 0; i < channel.LedCount; i++)
             {
                 LedId ledId = (LedId)((int)LedId.LedStripe1 + ledIndex);

@@ -52,3 +52,19 @@ dotnet build .\src\Artemis.Plugins.Colorful\Artemis.Plugins.Colorful.csproj -c R
 
 Restart Artemis afterwards. The device appears under Settings > Devices as
 **Colorful B850M-MEOW WIFI7 Motherboard** once the controller is connected.
+
+## Configuration
+
+The channel/LED layout can be changed without rebuilding the plugin by placing a
+`config.json` in the plugin folder (next to `plugin.json`), for example
+`C:\ProgramData\Artemis\Plugins\Artemis.Plugins.Colorful-a0e28f5c\config.json`.
+See `config.example.json` in this repository for the format:
+
+- `dataLedCount`: total LEDs in the RGB data frame sent to the controller.
+- `channels`: one entry per ARGB header, with `name`, `ledCount` and an optional
+  `dataOffset` (defaults to the running total of previous channels).
+
+After editing the file, use **Reload** for the plugin in Artemis's Settings >
+Plugins, or restart Artemis. The device layout is generated from the same
+configuration, so Artemis always matches the configured LED count. Values are
+clamped to the 2048 addressable LED IDs RGB.NET provides.

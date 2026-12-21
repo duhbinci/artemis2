@@ -8,11 +8,13 @@ namespace Artemis.Plugins.Colorful.RGB;
 /// </summary>
 public sealed class ColorfulRgbDeviceProvider : AbstractRGBDeviceProvider
 {
+    private readonly ColorfulDeviceConfiguration _configuration;
     private ColorfulHidTransport? _transport;
 
-    public ColorfulRgbDeviceProvider()
+    public ColorfulRgbDeviceProvider(ColorfulDeviceConfiguration configuration)
         : base(30.0)
     {
+        _configuration = configuration;
     }
 
     protected override void InitializeSDK()
@@ -26,8 +28,8 @@ public sealed class ColorfulRgbDeviceProvider : AbstractRGBDeviceProvider
             yield break;
 
         IDeviceUpdateTrigger updateTrigger = GetUpdateTrigger();
-        ColorfulUpdateQueue updateQueue = new(updateTrigger, _transport);
-        yield return new ColorfulRgbDevice(new ColorfulDeviceInfo(), updateQueue);
+        ColorfulUpdateQueue updateQueue = new(updateTrigger, _transport, _configuration);
+        yield return new ColorfulRgbDevice(new ColorfulDeviceInfo(_configuration), updateQueue);
     }
 
     protected override void Dispose(bool disposing)

@@ -8,9 +8,18 @@ namespace Artemis.Plugins.Colorful.RGB;
 /// </summary>
 public sealed class ColorfulDeviceInfo : IRGBDeviceInfo
 {
+    private readonly ColorfulDeviceConfiguration _configuration;
+
+    public ColorfulDeviceInfo(ColorfulDeviceConfiguration configuration)
+    {
+        _configuration = configuration;
+    }
+
     public RGBDeviceType DeviceType => RGBDeviceType.Mainboard;
-    public string DeviceName => "Colorful B850M-MEOW WIFI7 Motherboard";
-    public string Manufacturer => ColorfulDeviceConfiguration.Manufacturer;
-    public string Model => ColorfulDeviceConfiguration.Model;
+    public string DeviceName => $"{_configuration.Model} Motherboard";
+    public string Manufacturer => _configuration.Manufacturer;
+    public string Model => _configuration.Model;
     public object? LayoutMetadata { get; set; }
+
+    public ColorfulDeviceConfiguration Configuration => _configuration;
 }

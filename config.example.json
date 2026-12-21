@@ -1,0 +1,9 @@
+{
+  "manufacturer": "Colorful",
+  "model": "COLORFIRE B850M-MEOW WIFI7",
+  "dataLedCount": 200,
+  "channels": [
+    { "name": "ARGB Channel 1", "ledCount": 60, "dataOffset": 0 },
+    { "name": "ARGB Channel 2", "ledCount": 60, "dataOffset": 60 }
+  ]
+}

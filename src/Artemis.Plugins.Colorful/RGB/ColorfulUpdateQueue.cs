@@ -10,19 +10,22 @@ namespace Artemis.Plugins.Colorful.RGB;
 internal sealed class ColorfulUpdateQueue : UpdateQueue
 {
     private readonly ColorfulHidTransport _transport;
-    private readonly byte[] _rgbData = new byte[ColorfulDeviceConfiguration.DataLedCount * 3];
+    private readonly ColorfulDeviceConfiguration _configuration;
+    private readonly byte[] _rgbData;
 
-    public ColorfulUpdateQueue(IDeviceUpdateTrigger updateTrigger, ColorfulHidTransport transport)
+    public ColorfulUpdateQueue(IDeviceUpdateTrigger updateTrigger, ColorfulHidTransport transport, ColorfulDeviceConfiguration configuration)
         : base(updateTrigger)
     {
         _transport = transport;
+        _configuration = configuration;
+        _rgbData = new byte[configuration.DataLedCount * 3];
     }
 
     protected override bool Update(ReadOnlySpan<(object key, Color color)> dataSet)
     {
         foreach ((object key, Color color) in dataSet)
         {
-            if (key is not LedId ledId || !ColorfulDeviceConfiguration.TryGetDataIndex(ledId, out int dataIndex))
+            if (key is not LedId ledId || !_configuration.TryGetDataIndex(ledId, out int dataIndex))
                 continue;
 
             int offset = dataIndex * 3;
