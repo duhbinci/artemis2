@@ -1,0 +1,15 @@
+{
+  "Guid": "a0e28f5c-51b0-4f2a-a8b4-6f7c6a8d12e3",
+  "Name": "Colorful Motherboard",
+  "Description": "RGB lighting control for supported Colorful motherboard controllers.",
+  "Author": "duhbinci",
+  "Website": "https://github.com/duhbinci/artemis2",
+  "Repository": "https://github.com/duhbinci/artemis2",
+  "Icon": "Lightbulb",
+  "Version": "0.1.0.0",
+  "Main": "Artemis.Plugins.Colorful.dll",
+  "AutoEnableProperties": true,
+  "RequiresAdmin": false,
+  "Platforms": "Windows",
+  "Api": "1.0.0"
+}
