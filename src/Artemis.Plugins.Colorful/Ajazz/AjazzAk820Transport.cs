@@ -5,10 +5,11 @@ namespace Artemis.Plugins.Colorful.Ajazz;
 
 /// <summary>
 /// HID transport for the AJAZZ/SONiX AK820 Pro keyboard control interface
-/// (usage page 0xFF13, usage 0x0001).
-/// Packet framing follows the gohv/EPOMAKER-Ajazz-AK820-Pro reference:
-/// 64-byte feature reports with report ID 0x04 and a
-/// START -> MODE preamble -> MODE data -> FINISH transaction.
+/// (usage page 0xFF13, usage 0x0001, report ID 0).
+/// The feature-report transaction follows the family-B documentation of the
+/// community AK820 projects: payloads begin with 0x04, a command and a
+/// subcommand, a little-endian value at payload bytes 8-9, and every lighting
+/// change ends with SAVE (0x02) and END (0xF0).
 /// Lighting writes are stored by the keyboard, so callers must throttle them.
 /// </summary>
 public sealed class AjazzAk820Transport : IDisposable
@@ -18,12 +19,13 @@ public sealed class AjazzAk820Transport : IDisposable
     public const uint UsagePage = 0xFF13;
     public const uint Usage = 0x0001;
 
-    private const byte ReportId = 0x04;
-    private const int PacketLength = 64;
-    private const int FeatureReportLength = 65; // report ID + 64 bytes payload
+    private const int FeatureReportLength = 65; // report ID + 64 payload bytes
+    private const int CommandDelayMs = 35;
+    private const int ResponseDelayMs = 50;
 
-    private const byte CommandStart = 0x18;
+    private const byte CommandSave = 0x02;
     private const byte CommandMode = 0x13;
+    private const byte CommandStart = 0x18;
     private const byte CommandFinish = 0xF0;
 
     private const byte ModeBreath = 0x07;
@@ -69,8 +71,8 @@ public sealed class AjazzAk820Transport : IDisposable
     }
 
     /// <summary>
-    /// Applies a solid color to the whole keyboard using the reference
-    /// transaction. The keyboard persists this, so throttle calls.
+    /// Applies a solid color to the whole keyboard. The keyboard persists this,
+    /// so throttle calls.
     /// </summary>
     public void ApplyColor(byte r, byte g, byte b)
     {
@@ -79,58 +81,62 @@ public sealed class AjazzAk820Transport : IDisposable
 
         lock (_writeLock)
         {
-            SendFeature(ControlPacket(CommandStart, 0x00, 0x01));
-            SendFeature(ControlPacket(CommandMode, 0x00, 0x01));
-            SendFeature(ModeDataPacket(r, g, b));
-            SendFeature(ControlPacket(CommandFinish, 0x00, 0x01));
+            Send(Control(CommandStart, 0x00, 1));
+            Send(Control(CommandMode, 0x00, 1));
+            Send(ModeData(r, g, b));
+            Send(Control(CommandSave, 0x00, 0));
+            Send(Control(CommandFinish, 0x00, 1));
         }
     }
 
-    private static byte[] ControlPacket(byte command, byte byte2, byte byte8)
-    {
-        byte[] packet = new byte[PacketLength];
-        packet[0] = ReportId;
-        packet[1] = command;
-        packet[2] = byte2;
-        packet[8] = byte8;
-        return packet;
-    }
-
-    private static byte[] ModeDataPacket(byte r, byte g, byte b)
-    {
-        byte[] packet = new byte[PacketLength];
-        packet[0] = ModeBreath; // report ID equals the mode value in the reference
-        packet[1] = r;
-        packet[2] = g;
-        packet[3] = b;
-        packet[8] = 0;  // rainbow off
-        packet[9] = 5;  // brightness (0-5)
-        packet[10] = 0; // speed
-        packet[11] = 0; // direction
-        packet[14] = 0x55;
-        packet[15] = 0xAA;
-        return packet;
-    }
-
-    private void SendFeature(byte[] packet)
+    private static byte[] Control(byte command, byte subCommand, ushort value)
     {
         byte[] buffer = new byte[FeatureReportLength];
-        packet.CopyTo(buffer, 0);
-        _stream.SetFeature(buffer);
+        buffer[0] = 0x00; // report ID
+        buffer[1] = 0x04;
+        buffer[2] = command;
+        buffer[3] = subCommand;
+        buffer[9] = (byte)(value & 0xFF);
+        buffer[10] = (byte)(value >> 8);
+        return buffer;
+    }
 
-        // The reference implementation performs a GET_REPORT handshake after
-        // every SET_REPORT; errors are non-fatal.
+    private static byte[] ModeData(byte r, byte g, byte b)
+    {
+        byte[] buffer = new byte[FeatureReportLength];
+        buffer[0] = 0x00;  // report ID
+        buffer[1] = ModeBreath; // static look: breath at speed 0
+        buffer[2] = r;
+        buffer[3] = g;
+        buffer[4] = b;
+        buffer[9] = 0;  // rainbow
+        buffer[10] = 5; // brightness (0-5)
+        buffer[11] = 0; // speed
+        buffer[12] = 0; // direction
+        buffer[15] = 0x55;
+        buffer[16] = 0xAA;
+        return buffer;
+    }
+
+    private void Send(byte[] buffer)
+    {
+        Thread.Sleep(CommandDelayMs);
+        _stream.SetFeature(buffer);
+        Thread.Sleep(ResponseDelayMs);
+
+        // The vendor driver reads back the feature response after every command.
         try
         {
             byte[] response = new byte[FeatureReportLength];
-            response[0] = packet[0];
-            _stream.GetFeature(response);
+            stream_GetFeature(response);
         }
         catch
         {
-            // Some report IDs do not support GET.
+            // Some commands do not answer; not fatal.
         }
     }
+
+    private void stream_GetFeature(byte[] response) => _stream.GetFeature(response);
 
     public void Dispose()
     {
