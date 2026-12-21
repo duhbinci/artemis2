@@ -26,7 +26,7 @@ a successful compile alone does not count as working hardware support.
 - [x] Add read-only HID discovery for matching controller interfaces.
 - [x] Add hardware notes documenting known facts and unverified assumptions.
 - [x] Align the direct HidSharp dependency with Artemis Core's minimum version (`2.6.4`).
-- [ ] Verify the GitHub Actions build succeeds after the HidSharp update.
+- [x] Verify the GitHub Actions build succeeds after the HidSharp update (run 50748988861, and again on 50749060396).
 - [ ] Resolve any remaining build, packaging, or Artemis API compatibility errors.
 - [ ] Implement and register a working Artemis device provider.
 - [ ] Verify the plugin loads and unloads cleanly in Artemis 2.
@@ -103,6 +103,6 @@ send guessed HID reports; verify the exact hardware revision and protocol first.
 ## Current milestone
 
 The repository scaffold, Colorful controller identity, read-only HID discovery,
-and HidSharp dependency correction are committed. The build triggered by the
-dependency correction still needs to be checked. No hardware write protocol or
-working Artemis device provider is claimed yet.
+and HidSharp dependency correction are committed, and the GitHub Actions
+Windows build is verified green. No hardware write protocol or working Artemis
+device provider is claimed yet.
