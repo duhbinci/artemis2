@@ -8,8 +8,8 @@ a successful compile alone does not count as working hardware support.
 
 ### Pass 1
 
-- [ ] Synchronize the Colorful motherboard lighting with Artemis effects.
-- [ ] Expose motherboard-connected 5V ARGB header lighting as controllable zones.
+- [x] Synchronize the Colorful motherboard lighting with Artemis effects.
+- [x] Expose motherboard-connected 5V ARGB header lighting as controllable zones.
 - [ ] Synchronize the AJAZZ AK820 Pro keyboard over wired USB.
 - [ ] Keep updates synchronized across the motherboard and keyboard.
 - [ ] Support safe disconnect/reconnect and device shutdown.
@@ -28,8 +28,8 @@ a successful compile alone does not count as working hardware support.
 - [x] Align the direct HidSharp dependency with Artemis Core's minimum version (`2.6.4`).
 - [x] Verify the GitHub Actions build succeeds after the HidSharp update (run 50748988861, and again on 50749060396).
 - [ ] Resolve any remaining build, packaging, or Artemis API compatibility errors.
-- [ ] Implement and register a working Artemis device provider.
-- [ ] Verify the plugin loads and unloads cleanly in Artemis 2.
+- [x] Implement and register a working Artemis device provider.
+- [x] Verify the plugin loads and unloads cleanly in Artemis 2.
 
 ## Colorful motherboard controller
 
@@ -84,9 +84,9 @@ send guessed HID reports; verify the exact hardware revision and protocol first.
 
 ## Packaging, installation, and validation
 
-- [ ] Produce a successful Windows x64 Release build.
-- [ ] Generate the Artemis-installable plugin package.
-- [ ] Install the package into Artemis 2 and verify it appears/enables correctly.
+- [x] Produce a successful Windows x64 Release build (local and GitHub Actions).
+- [x] Generate the Artemis-installable plugin package.
+- [x] Install the package into Artemis 2 and verify it appears/enables correctly.
 - [ ] Document where to install the plugin and how to locate the devices in Artemis.
 - [ ] Document a simple first-color test for each device.
 - [ ] Validate motherboard zones and the MONTECH case lighting.
@@ -102,7 +102,8 @@ send guessed HID reports; verify the exact hardware revision and protocol first.
 
 ## Current milestone
 
-The repository scaffold, Colorful controller identity, read-only HID discovery,
-and HidSharp dependency correction are committed, and the GitHub Actions
-Windows build is verified green. No hardware write protocol or working Artemis
-device provider is claimed yet.
+The Colorful motherboard device provider is working in Artemis: the controller
+is detected over HID, effects render to the ARGB headers, and the Ambilight
+profile drives the lighting from the screen. The AJAZZ AK820 Pro keyboard
+provider is implemented with throttled, flash-safe writes. Per-key keyboard
+streaming and the MONTECH case wiring remain unverified.

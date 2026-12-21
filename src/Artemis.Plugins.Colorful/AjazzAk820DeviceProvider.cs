@@ -23,12 +23,16 @@ public sealed class AjazzAk820DeviceProvider : DeviceProvider
     {
         _logger = logger;
         _deviceService = deviceService;
+        CanDetectPhysicalLayout = true;
+        CanDetectLogicalLayout = true;
+        _logger.Information("AjazzAk820DeviceProvider constructed");
     }
 
     public override IRGBDeviceProvider RgbDeviceProvider => _rgbDeviceProvider ??= new AjazzAk820RgbDeviceProvider();
 
     public override void Enable()
     {
+        _logger.Information("AjazzAk820DeviceProvider enabling");
         RgbDeviceProvider.Exception += OnRgbDeviceProviderException;
         _deviceService.AddDeviceProvider(this);
     }
@@ -43,6 +47,8 @@ public sealed class AjazzAk820DeviceProvider : DeviceProvider
 
     public override ArtemisLayout LoadLayout(ArtemisDevice device) =>
         new(AjazzAk820LayoutGenerator.EnsureLayoutFile());
+
+    public override string GetLogicalLayout(IKeyboard keyboard) => "US";
 
     private void OnRgbDeviceProviderException(object? sender, ExceptionEventArgs e) =>
         _logger.Debug(e.Exception, "AK820 RGB device provider exception: {Message}", e.Exception.Message);

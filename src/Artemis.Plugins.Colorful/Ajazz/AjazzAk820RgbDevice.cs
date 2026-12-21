@@ -6,7 +6,7 @@ namespace Artemis.Plugins.Colorful.Ajazz;
 /// RGB.NET device representing the AK820 Pro. The key positions mirror the
 /// 82 LEDs of the keyboard as mapped by the community SignalRGB driver.
 /// </summary>
-internal sealed class AjazzAk820RgbDevice : AbstractRGBDevice<AjazzAk820DeviceInfo>
+internal sealed class AjazzAk820RgbDevice : AbstractRGBDevice<AjazzAk820DeviceInfo>, IKeyboard
 {
     public AjazzAk820RgbDevice(AjazzAk820DeviceInfo deviceInfo, IUpdateQueue updateQueue)
         : base(deviceInfo, updateQueue)
@@ -19,4 +19,6 @@ internal sealed class AjazzAk820RgbDevice : AbstractRGBDevice<AjazzAk820DeviceIn
             index++;
         }
     }
+
+    IKeyboardDeviceInfo IKeyboard.DeviceInfo => DeviceInfo;
 }

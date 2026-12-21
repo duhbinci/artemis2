@@ -27,12 +27,14 @@ public sealed class ColorfulDeviceProvider : DeviceProvider
         _logger = logger;
         _deviceService = deviceService;
         _plugin = plugin;
+        _logger.Information("ColorfulDeviceProvider constructed");
     }
 
     public override IRGBDeviceProvider RgbDeviceProvider => _rgbDeviceProvider ??= new ColorfulRgbDeviceProvider(_configuration);
 
     public override void Enable()
     {
+        _logger.Information("ColorfulDeviceProvider enabling");
         _configuration = LoadConfiguration();
         RgbDeviceProvider.Exception += OnRgbDeviceProviderException;
         _deviceService.AddDeviceProvider(this);
