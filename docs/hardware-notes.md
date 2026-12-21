@@ -43,6 +43,36 @@ For the COLORFIRE B850M-MEOW WIFI7 the reference configuration is:
 - No separate subdevices are mapped for this board.
 
 
+## AJAZZ AK820 Pro keyboard (wired USB)
+
+Enumerated on the target machine:
+
+| Interface | Usage | Reports | Role |
+| --- | --- | --- | --- |
+| `mi_03` | `FF13:0001` | 65-byte feature/in/out, report ID 0 | control (lighting, settings) |
+| `mi_02` | `FF68:0061` | 65-byte in, 4097-byte out | TFT display data |
+
+USB identity: SONiX `0C45:8009`, product name "AK820". The 2.4 GHz dongle
+(`1D57:FA60`) and Bluetooth expose separate HID stacks.
+
+### Verified feature-report transaction
+
+Confirmed on the target unit (static blue applied successfully):
+
+- Every feature buffer is report ID `0x00` followed by 64 payload bytes.
+- Payloads begin `04 <command> <subcommand>`, with a little-endian value at
+  payload bytes 8-9.
+- Wait 35 ms before each send and 50 ms before reading the feature response.
+- A lighting change is: START (`18`, value 1), mode preamble (`13`, value 1),
+  mode data, SAVE (`02`, value 0), END (`F0`, value 1).
+- Mode data carries the mode at byte 0, RGB at 1-3, rainbow at 8,
+  brightness/speed/direction at 9/10/11 and `55 AA` at 14-15.
+- Static is Breath (mode 7) at speed zero.
+
+The keyboard stores lighting changes in flash, so writes are throttled to one
+every 5 seconds by the plugin. The red keys sometimes visible are the
+battery/charging indicator LEDs, which are not addressable.
+
 ## MONTECH SKY 3 lighting
 
 The case's horizon ARGB strip and case fans are expected to be controlled
