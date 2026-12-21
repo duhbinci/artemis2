@@ -1,0 +1,735 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Device xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Name>COLORFIRE B850M-MEOW WIFI7</Name>
+  <Description>Colorful motherboard ARGB headers (2 x 60 LEDs)</Description>
+  <Author>duhbinci</Author>
+  <Type>Mainboard</Type>
+  <Vendor>Colorful</Vendor>
+  <Model>COLORFIRE B850M-MEOW WIFI7</Model>
+  <Width>1800</Width>
+  <Height>230</Height>
+  <LedUnitWidth>30</LedUnitWidth>
+  <LedUnitHeight>115</LedUnitHeight>
+  <Leds>
+    <Led Id="LedStripe1">
+      <X>20</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe2">
+      <X>50</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe3">
+      <X>80</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe4">
+      <X>110</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe5">
+      <X>140</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe6">
+      <X>170</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe7">
+      <X>200</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe8">
+      <X>230</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe9">
+      <X>260</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe10">
+      <X>290</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe11">
+      <X>320</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe12">
+      <X>350</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe13">
+      <X>380</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe14">
+      <X>410</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe15">
+      <X>440</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe16">
+      <X>470</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe17">
+      <X>500</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe18">
+      <X>530</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe19">
+      <X>560</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe20">
+      <X>590</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe21">
+      <X>620</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe22">
+      <X>650</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe23">
+      <X>680</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe24">
+      <X>710</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe25">
+      <X>740</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe26">
+      <X>770</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe27">
+      <X>800</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe28">
+      <X>830</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe29">
+      <X>860</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe30">
+      <X>890</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe31">
+      <X>920</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe32">
+      <X>950</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe33">
+      <X>980</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe34">
+      <X>1010</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe35">
+      <X>1040</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe36">
+      <X>1070</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe37">
+      <X>1100</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe38">
+      <X>1130</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe39">
+      <X>1160</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe40">
+      <X>1190</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe41">
+      <X>1220</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe42">
+      <X>1250</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe43">
+      <X>1280</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe44">
+      <X>1310</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe45">
+      <X>1340</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe46">
+      <X>1370</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe47">
+      <X>1400</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe48">
+      <X>1430</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe49">
+      <X>1460</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe50">
+      <X>1490</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe51">
+      <X>1520</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe52">
+      <X>1550</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe53">
+      <X>1580</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe54">
+      <X>1610</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe55">
+      <X>1640</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe56">
+      <X>1670</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe57">
+      <X>1700</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe58">
+      <X>1730</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe59">
+      <X>1760</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe60">
+      <X>1790</X>
+      <Y>0</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe61">
+      <X>20</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe62">
+      <X>50</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe63">
+      <X>80</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe64">
+      <X>110</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe65">
+      <X>140</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe66">
+      <X>170</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe67">
+      <X>200</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe68">
+      <X>230</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe69">
+      <X>260</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe70">
+      <X>290</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe71">
+      <X>320</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe72">
+      <X>350</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe73">
+      <X>380</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe74">
+      <X>410</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe75">
+      <X>440</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe76">
+      <X>470</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe77">
+      <X>500</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe78">
+      <X>530</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe79">
+      <X>560</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe80">
+      <X>590</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe81">
+      <X>620</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe82">
+      <X>650</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe83">
+      <X>680</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe84">
+      <X>710</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe85">
+      <X>740</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe86">
+      <X>770</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe87">
+      <X>800</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe88">
+      <X>830</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe89">
+      <X>860</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe90">
+      <X>890</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe91">
+      <X>920</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe92">
+      <X>950</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe93">
+      <X>980</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe94">
+      <X>1010</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe95">
+      <X>1040</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe96">
+      <X>1070</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe97">
+      <X>1100</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe98">
+      <X>1130</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe99">
+      <X>1160</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe100">
+      <X>1190</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe101">
+      <X>1220</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe102">
+      <X>1250</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe103">
+      <X>1280</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe104">
+      <X>1310</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe105">
+      <X>1340</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe106">
+      <X>1370</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe107">
+      <X>1400</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe108">
+      <X>1430</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe109">
+      <X>1460</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe110">
+      <X>1490</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe111">
+      <X>1520</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe112">
+      <X>1550</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe113">
+      <X>1580</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe114">
+      <X>1610</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe115">
+      <X>1640</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe116">
+      <X>1670</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe117">
+      <X>1700</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe118">
+      <X>1730</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe119">
+      <X>1760</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+    <Led Id="LedStripe120">
+      <X>1790</X>
+      <Y>115</Y>
+      <Width>6</Width>
+      <Height>1</Height>
+    </Led>
+  </Leds>
+</Device>

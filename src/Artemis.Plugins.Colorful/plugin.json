@@ -6,7 +6,7 @@
   "Website": "https://github.com/duhbinci/artemis2",
   "Repository": "https://github.com/duhbinci/artemis2",
   "Icon": "Lightbulb",
-  "Version": "0.1.0.0",
+  "Version": "0.2.0.0",
   "Main": "Artemis.Plugins.Colorful.dll",
   "AutoEnableProperties": true,
   "RequiresAdmin": false,

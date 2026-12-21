@@ -37,10 +37,10 @@ Target board: COLORFIRE B850M-MEOW WIFI7 (V14), USB VID:PID `2F4C:1018`.
 
 - [x] Identify the motherboard model and USB controller identity.
 - [x] Enumerate matching HID interfaces without sending reports.
-- [ ] Obtain the Nollie/SignalRGB reference file `Colorful_Motherboard_Controller.js`.
-- [ ] Inspect the reference implementation and identify the correct HID interface.
-- [ ] Port the documented initialization and communication sequence.
-- [ ] Implement RGB frame construction and writes from Artemis LED colors.
+- [x] Obtain the Nollie/SignalRGB reference file `Colorful_Motherboard_Controller.js` (public GitLab repository, fetched 2026-12-21).
+- [x] Inspect the reference implementation and identify the correct HID interface (`mi_02`, usage page `0xFF01`, usage `0x0001`).
+- [x] Port the documented initialization and communication sequence (65-byte packets, 20 LEDs per packet, `0xFF` terminator).
+- [x] Implement RGB frame construction and writes from Artemis LED colors (native HidSharp transport, no SignalRGB/OpenRGB dependency).
 - [ ] Identify onboard lighting zones and their LED counts.
 - [ ] Determine the motherboard 5V ARGB header behavior and LED mapping.
 - [ ] Verify disconnect, reconnect, error handling, and safe shutdown.
@@ -96,7 +96,7 @@ send guessed HID reports; verify the exact hardware revision and protocol first.
 
 ## Inputs needed to unblock hardware work
 
-- [ ] Provide `Colorful_Motherboard_Controller.js` from the Nollie/SignalRGB driver project.
+- [x] Provide `Colorful_Motherboard_Controller.js` from the Nollie/SignalRGB driver project.
 - [ ] Confirm the MONTECH SKY 3 hub's motherboard-sync wiring versus case-button-only control.
 - [ ] Provide the keyboard's Windows USB hardware IDs and confirm the exact AK820 Pro revision / wired connection.
 

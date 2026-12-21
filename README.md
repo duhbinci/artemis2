@@ -26,13 +26,14 @@ hardware commands.
 
 ## Development status
 
-The repository is being initialized against the official Artemis plugin
-template. Hardware writes are deliberately not implemented until the
-reference SignalRGB driver is available. This avoids sending guessed reports
-to the motherboard controller.
+The plugin now implements a native device provider for the Colorful controller
+using HidSharp over the vendor HID interface (usage page `0xFF01`, usage
+`0x0001`). It does not depend on SignalRGB, OpenRGB, or any OEM RGB software at
+runtime; the protocol was ported from the community SignalRGB driver
+`Colorful_Motherboard_Controller.js` (Nollie).
 
-Reference needed: `Colorful_Motherboard_Controller.js` from the
-Nollie/SignalRGB community driver project.
+The COLORFIRE B850M-MEOW WIFI7 is configured with two 60-LED ARGB channels and
+a 200-LED RGB data frame, matching the reference driver.
 
 ## Build
 
@@ -41,3 +42,13 @@ Requires the .NET 10 SDK and Windows targeting packs.
 ```powershell
 dotnet publish .\src\Artemis.Plugins.Colorful\Artemis.Plugins.Colorful.csproj -c Release
 ```
+
+To build and copy the plugin into Artemis's plugin folder
+(`C:\ProgramData\Artemis\Plugins`) in one step:
+
+```powershell
+dotnet build .\src\Artemis.Plugins.Colorful\Artemis.Plugins.Colorful.csproj -c Release -p:Platform=x64 -p:EnablePluginCopy=true
+```
+
+Restart Artemis afterwards. The device appears under Settings > Devices as
+**Colorful B850M-MEOW WIFI7 Motherboard** once the controller is connected.
