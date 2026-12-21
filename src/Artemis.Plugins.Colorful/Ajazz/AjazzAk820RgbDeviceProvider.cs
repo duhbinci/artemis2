@@ -7,11 +7,13 @@ namespace Artemis.Plugins.Colorful.Ajazz;
 /// </summary>
 public sealed class AjazzAk820RgbDeviceProvider : AbstractRGBDeviceProvider
 {
+    private readonly TimeSpan _minimumWriteInterval;
     private AjazzAk820Transport? _transport;
 
-    public AjazzAk820RgbDeviceProvider()
+    public AjazzAk820RgbDeviceProvider(TimeSpan minimumWriteInterval)
         : base(30.0)
     {
+        _minimumWriteInterval = minimumWriteInterval;
     }
 
     protected override void InitializeSDK()
@@ -25,7 +27,7 @@ public sealed class AjazzAk820RgbDeviceProvider : AbstractRGBDeviceProvider
             yield break;
 
         IDeviceUpdateTrigger updateTrigger = GetUpdateTrigger();
-        AjazzAk820UpdateQueue updateQueue = new(updateTrigger, _transport);
+        AjazzAk820UpdateQueue updateQueue = new(updateTrigger, _transport, _minimumWriteInterval);
         yield return new AjazzAk820RgbDevice(new AjazzAk820DeviceInfo(), updateQueue);
     }
 

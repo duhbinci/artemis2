@@ -26,9 +26,11 @@ public sealed class AjazzAk820Transport : IDisposable
     private const byte CommandSave = 0x02;
     private const byte CommandMode = 0x13;
     private const byte CommandStart = 0x18;
+    private const byte CommandBank = 0x23;
     private const byte CommandFinish = 0xF0;
 
     private const byte ModeBreath = 0x07;
+    private const byte ModeCustom = 0x80;
 
     private readonly HidStream _stream;
     private readonly object _writeLock = new();
@@ -89,6 +91,39 @@ public sealed class AjazzAk820Transport : IDisposable
         }
     }
 
+    /// <summary>
+    /// Applies per-key colors through the custom-mode colour bank.
+    /// The keyboard persists the bank in flash, so throttle calls.
+    /// </summary>
+    public void ApplyPerKey(ReadOnlySpan<(byte r, byte g, byte b)> keyColors)
+    {
+        if (_disposed)
+            return;
+
+        byte[] bank = AjazzAk820KeyMap.BuildBank(keyColors);
+        lock (_writeLock)
+        {
+            // Select custom mode.
+            Send(Control(CommandStart, 0x00, 0));
+            Send(Control(CommandMode, 0x00, 1));
+            Send(CustomModeData());
+            Send(Control(CommandSave, 0x00, 0));
+            Send(Control(CommandFinish, 0x00, 0));
+
+            // Upload the colour bank.
+            Send(Control(CommandStart, 0x00, 0));
+            Send(Control(CommandBank, 0x00, 9));
+            for (int chunk = 0; chunk < bank.Length / 64; chunk++)
+            {
+                byte[] payload = new byte[FeatureReportLength];
+                Array.Copy(bank, chunk * 64, payload, 1, 64);
+                Send(payload);
+            }
+            Send(Control(CommandSave, 0x00, 0));
+            Send(Control(CommandFinish, 0x00, 0));
+        }
+    }
+
     private static byte[] Control(byte command, byte subCommand, ushort value)
     {
         byte[] buffer = new byte[FeatureReportLength];
@@ -118,6 +153,17 @@ public sealed class AjazzAk820Transport : IDisposable
         return buffer;
     }
 
+    private static byte[] CustomModeData()
+    {
+        byte[] buffer = new byte[FeatureReportLength];
+        buffer[0] = 0x00;  // report ID
+        buffer[1] = ModeCustom;
+        buffer[10] = 5;   // brightness (0-5)
+        buffer[15] = 0xAA;
+        buffer[16] = 0x55;
+        return buffer;
+    }
+
     private void Send(byte[] buffer)
     {
         Thread.Sleep(CommandDelayMs);
@@ -128,15 +174,13 @@ public sealed class AjazzAk820Transport : IDisposable
         try
         {
             byte[] response = new byte[FeatureReportLength];
-            stream_GetFeature(response);
+            _stream.GetFeature(response);
         }
         catch
         {
             // Some commands do not answer; not fatal.
         }
     }
-
-    private void stream_GetFeature(byte[] response) => _stream.GetFeature(response);
 
     public void Dispose()
     {

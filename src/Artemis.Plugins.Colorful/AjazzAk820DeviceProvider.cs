@@ -17,18 +17,21 @@ public sealed class AjazzAk820DeviceProvider : DeviceProvider
 {
     private readonly ILogger _logger;
     private readonly IDeviceService _deviceService;
+    private readonly Plugin _plugin;
     private AjazzAk820RgbDeviceProvider? _rgbDeviceProvider;
 
-    public AjazzAk820DeviceProvider(ILogger logger, IDeviceService deviceService)
+    public AjazzAk820DeviceProvider(ILogger logger, IDeviceService deviceService, Plugin plugin)
     {
         _logger = logger;
         _deviceService = deviceService;
+        _plugin = plugin;
         CanDetectPhysicalLayout = true;
         CanDetectLogicalLayout = true;
         _logger.Information("AjazzAk820DeviceProvider constructed");
     }
 
-    public override IRGBDeviceProvider RgbDeviceProvider => _rgbDeviceProvider ??= new AjazzAk820RgbDeviceProvider();
+    public override IRGBDeviceProvider RgbDeviceProvider => _rgbDeviceProvider ??= new AjazzAk820RgbDeviceProvider(
+        AjazzAk820Settings.LoadMinimumWriteInterval(Path.Combine(_plugin.Directory.FullName, "config.json")));
 
     public override void Enable()
     {
