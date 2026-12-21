@@ -90,6 +90,34 @@ bank upload is a flash write, the plugin throttles keyboard writes to one every
 300 seconds by default (`keyboardMinIntervalSeconds` in `config.json`); true
 frame-rate streaming is not possible through this path.
 
+### Vendor-driver live per-key path (decoded, pending hardware verification)
+
+Static analysis of the official installer V1.0.0.5
+(`DeviceDriver.exe` SHA-256
+`14B6919B59B86F6BD1465E544032B41CA4F12CA35E36BD81D3AB33ACA14A605A`, extracted
+from the Inno Setup package with `innoextract`) shows a second, non-flash
+per-key path used by the vendor app:
+
+- Live frame upload (`FUN_00427E10` and `FUN_004329E0`): command `04 20` with
+  payload byte 8 = `8` for the wired variant, followed by eight raw 64-byte
+  chunks (512 bytes), then SAVE (`02`). No START/END wrapper.
+- The 512-byte frame is up to 128 entries of four bytes
+  `[light index, R, G, B]`; entry 0 of `FUN_00427E10` comes from a
+  key-id-to-light-index map and its RGB is scaled by a per-item brightness
+  factor. `FUN_004329E0` writes the RGB bytes directly.
+- Live state readback (`FUN_0042AEE0`): `04 F5` with payload byte 8 = `9`,
+  ACK, then nine 64-byte response chunks. The response is indexed by
+  `light index * 4` with R/G/B at offsets +1/+2/+3.
+- Firmware community analysis (`ak820ctl`) shows the `0x23` handler calls the
+  flash I/O helper for `0x9C00`, while the `0x20` handler only sets a state
+  byte and has no flash I/O call, which is consistent with `0x20` staging a RAM
+  frame. Whether the trailing SAVE (`02`) commits that RAM frame to flash still
+  needs to be tested on hardware.
+
+The wired keyboard (`0C45:8009`) must be connected by USB cable for the probe;
+the 2.4 GHz dongle (`0C45:FDFD`) has a different HID interface and is out of
+scope.
+
 ## MONTECH SKY 3 lighting
 
 The case's horizon ARGB strip and case fans are expected to be controlled
