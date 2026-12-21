@@ -95,6 +95,39 @@ public sealed class AjazzAk820UpdateQueueTests
     }
 
     [Fact]
+    public void LiveQueue_AppliesConfiguredColorAdjustments()
+    {
+        ImmediateUpdateTrigger trigger = new();
+        FakeAjazzSink sink = new();
+        AjazzAk820Options options = new()
+        {
+            LiveUpdates = true,
+            LiveInterval = TimeSpan.FromMilliseconds(5),
+            HeartbeatInterval = TimeSpan.FromMilliseconds(500),
+            BrightnessFloor = 16,
+            Gamma = 0.5f,
+            RedGain = 1.5f
+        };
+        AjazzAk820UpdateQueue queue = new(trigger, sink, options);
+
+        try
+        {
+            LedData.Send(queue, (LedId.LedStripe1, new Color((byte)64, (byte)64, (byte)64)));
+
+            TestWait.Until(() => sink.LiveFrameCount >= 1, "adjusted live frame was not sent");
+            (byte r, byte g, byte b)[] frame = sink.LatestLiveFrame;
+            Assert.Equal(AjazzAk820KeyMap.KeyCount, frame.Length);
+            // Red: 64/255*1.5 = 0.376; sqrt = 0.613 -> 156. Green/blue: 64/255 = 0.251; sqrt = 0.501 -> 128. Floor 16 raises unset keys.
+            Assert.Equal(((byte)156, (byte)128, (byte)128), frame[0]);
+            Assert.Equal(((byte)16, (byte)16, (byte)16), frame[1]);
+        }
+        finally
+        {
+            queue.Dispose();
+        }
+    }
+
+    [Fact]
     public void LegacyQueue_WritesThrottledBankAndSkipsUnchangedOrInvalid()
     {
         ImmediateUpdateTrigger trigger = new();

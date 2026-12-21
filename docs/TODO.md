@@ -75,9 +75,9 @@ send guessed HID reports; verify the exact hardware revision and protocol first.
 ## Artemis integration and effects
 
 - [ ] Confirm the supported Artemis device-provider and RGB device APIs for the current SDK.
-- [ ] Expose the motherboard and keyboard as discoverable Artemis devices.
+- [x] Expose the motherboard and keyboard as discoverable Artemis devices.
 - [ ] Define stable LED layouts and mappings for each device.
-- [ ] Map Artemis effect output to both device transports.
+- [x] Map Artemis effect output to both device transports.
 - [x] Keep update timing coordinated without blocking Artemis's update loop.
 - [ ] Handle device removal, reconnect, and provider disable/enable.
 - [ ] Verify cleanup releases HID handles and restores a safe lighting state.
@@ -105,5 +105,12 @@ send guessed HID reports; verify the exact hardware revision and protocol first.
 The Colorful motherboard device provider is working in Artemis: the controller
 is detected over HID, effects render to the ARGB headers, and the Ambilight
 profile drives the lighting from the screen. The AJAZZ AK820 Pro keyboard
-provider is implemented with throttled, flash-safe writes. Per-key keyboard
-streaming and the MONTECH case wiring remain unverified.
+provider streams per-key frames through the RAM-only 0x20 live path on a
+background worker with a 1 s heartbeat (no repeated flash writes), with the
+legacy 0x23 flash-bank path available as a fallback. Layout generation has
+been fixed so Artemis keeps all 82 keyboard LEDs and 120 motherboard LEDs.
+The Ambilight profile's layer transform was corrected from an accidental
+2000% x 400% zoom to 100% x 100%, and the layer was split per device so each
+device samples the full screen. Unit tests enforce at least 80% line coverage
+in CI. Visual verification of the synchronized keyboard effect and the
+MONTECH case wiring remain.

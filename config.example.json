@@ -9,5 +9,8 @@
   "keyboardLiveUpdates": true,
   "keyboardLiveIntervalMs": 60,
   "keyboardLiveHeartbeatMs": 1000,
-  "keyboardMinIntervalSeconds": 300
+  "keyboardMinIntervalSeconds": 300,
+  "keyboardBrightnessFloor": 0,
+  "keyboardGamma": 1.0,
+  "keyboardRedGain": 1.0
 }

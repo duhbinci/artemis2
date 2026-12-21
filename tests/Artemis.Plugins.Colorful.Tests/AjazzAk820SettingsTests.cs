@@ -118,5 +118,44 @@ public sealed class AjazzAk820SettingsTests : IDisposable
         Assert.Equal(TimeSpan.FromMilliseconds(60), options.LiveInterval);
         Assert.Equal(TimeSpan.FromMilliseconds(1000), options.HeartbeatInterval);
         Assert.Equal(TimeSpan.FromSeconds(300), options.MinimumWriteInterval);
+        Assert.Equal((byte)0, options.BrightnessFloor);
+        Assert.Equal(1f, options.Gamma);
+        Assert.Equal(1f, options.RedGain);
+    }
+
+    [Fact]
+    public void Load_ColorAdjustments_AreAppliedAndClamped()
+    {
+        string path = WriteConfig("""
+        {
+          "keyboardBrightnessFloor": 300,
+          "keyboardGamma": 0.05,
+          "keyboardRedGain": 5
+        }
+        """);
+
+        AjazzAk820Options options = AjazzAk820Settings.Load(path);
+
+        Assert.Equal((byte)255, options.BrightnessFloor);
+        Assert.Equal(0.1f, options.Gamma);
+        Assert.Equal(2f, options.RedGain);
+    }
+
+    [Fact]
+    public void Load_NegativeColorAdjustments_AreClamped()
+    {
+        string path = WriteConfig("""
+        {
+          "keyboardBrightnessFloor": -1,
+          "keyboardGamma": 0,
+          "keyboardRedGain": 0.1
+        }
+        """);
+
+        AjazzAk820Options options = AjazzAk820Settings.Load(path);
+
+        Assert.Equal((byte)0, options.BrightnessFloor);
+        Assert.Equal(0.1f, options.Gamma);
+        Assert.Equal(0.5f, options.RedGain);
     }
 }

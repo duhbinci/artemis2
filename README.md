@@ -83,11 +83,26 @@ See `config.example.json` in this repository for the format:
   resent while colours are static, so the keyboard keeps its live state.
 - `keyboardMinIntervalSeconds` (default `300`): minimum interval between
   flash-bank writes when `keyboardLiveUpdates` is `false`.
+- `keyboardBrightnessFloor` (default `0`): optional minimum brightness
+  (0-255) for keyboard live frames. `0` keeps colors accurate; values like
+  `12` keep dark screen content faintly visible on the keyboard.
+- `keyboardGamma` (default `1`): optional gamma for keyboard live frames.
+  Values below `1` (e.g. `0.7`) brighten midtones; `1` is accurate.
+- `keyboardRedGain` (default `1`): optional red gain for keyboard live frames.
+  The AK820 firmware scales live-frame red to about 170/255, so `1.5`
+  approximately compensates it if red looks dim.
 
 The keyboard switches to per-key custom mode once per provider session; the
 remaining lighting updates are RAM-only while Artemis is running. Closing
 Artemis (or power-cycling the keyboard) returns it to its last flash-persisted
 colour bank.
+
+If the keyboard appears dark while the motherboard is lit, check the active
+profile's layer **Transform → Scale**: Artemis treats the value as a
+percentage, so `2000 × 400` means a 20×/4× zoom that samples only the
+top-left corner of the screen. Use `100 × 100` so the layer maps the full
+screen, and split the layer per device if each device should reflect the whole
+screen independently.
 
 After editing the file, use **Reload** for the plugin in Artemis's Settings >
 Plugins, or restart Artemis. The device layout is generated from the same

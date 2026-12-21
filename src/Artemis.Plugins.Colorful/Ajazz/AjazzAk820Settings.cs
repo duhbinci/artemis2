@@ -28,6 +28,24 @@ public sealed class AjazzAk820Options
     /// updates are disabled. Kept for the optional flash-persisted path.
     /// </summary>
     public TimeSpan MinimumWriteInterval { get; init; } = TimeSpan.FromSeconds(AjazzAk820Settings.DefaultMinimumWriteIntervalSeconds);
+
+    /// <summary>
+    /// Optional per-channel brightness floor (0-255). Zero keeps colors accurate;
+    /// higher values keep dark screen content faintly visible on the keyboard.
+    /// </summary>
+    public byte BrightnessFloor { get; init; }
+
+    /// <summary>
+    /// Optional gamma for keyboard live frames. 1 is accurate; values below 1
+    /// brighten midtones.
+    /// </summary>
+    public float Gamma { get; init; } = 1f;
+
+    /// <summary>
+    /// Optional red gain for keyboard live frames. 1 is accurate; the AK820
+    /// firmware scales live-frame red to about 170/255, so ~1.5 compensates it.
+    /// </summary>
+    public float RedGain { get; init; } = 1f;
 }
 
 /// <summary>
@@ -56,13 +74,19 @@ public static class AjazzAk820Settings
             int liveIntervalMs = Math.Max(0, dto.KeyboardLiveIntervalMs ?? DefaultLiveIntervalMs);
             int heartbeatMs = Math.Max(liveIntervalMs, Math.Max(100, dto.KeyboardLiveHeartbeatMs ?? DefaultHeartbeatIntervalMs));
             int minimumWriteSeconds = Math.Max(0, dto.KeyboardMinIntervalSeconds ?? DefaultMinimumWriteIntervalSeconds);
+            int brightnessFloor = Math.Clamp(dto.KeyboardBrightnessFloor ?? 0, 0, 255);
+            float gamma = Math.Clamp(dto.KeyboardGamma ?? 1f, 0.1f, 5f);
+            float redGain = Math.Clamp(dto.KeyboardRedGain ?? 1f, 0.5f, 2f);
 
             return new AjazzAk820Options
             {
                 LiveUpdates = dto.KeyboardLiveUpdates ?? true,
                 LiveInterval = TimeSpan.FromMilliseconds(liveIntervalMs),
                 HeartbeatInterval = TimeSpan.FromMilliseconds(heartbeatMs),
-                MinimumWriteInterval = TimeSpan.FromSeconds(minimumWriteSeconds)
+                MinimumWriteInterval = TimeSpan.FromSeconds(minimumWriteSeconds),
+                BrightnessFloor = (byte)brightnessFloor,
+                Gamma = gamma,
+                RedGain = redGain
             };
         }
         catch
@@ -78,5 +102,8 @@ public static class AjazzAk820Settings
         public int? KeyboardLiveIntervalMs { get; set; }
         public int? KeyboardLiveHeartbeatMs { get; set; }
         public int? KeyboardMinIntervalSeconds { get; set; }
+        public int? KeyboardBrightnessFloor { get; set; }
+        public float? KeyboardGamma { get; set; }
+        public float? KeyboardRedGain { get; set; }
     }
 }

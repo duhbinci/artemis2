@@ -37,6 +37,13 @@ internal sealed class AjazzAk820UpdateQueue : UpdateQueue
         _transport = transport;
         _options = options;
         _logger = logger;
+
+        // Initialize every key to the adjusted "off" color so an optional
+        // brightness floor also applies to keys Artemis has not colored yet.
+        (byte r, byte g, byte b) off = AjazzAk820ColorAdjustment.Apply((0, 0, 0), _options);
+        for (int key = 0; key < AjazzAk820KeyMap.KeyCount; key++)
+            _keyColors[key] = off;
+
         _logger?.Debug("AK820 update queue created (live={Live}, interval={Interval}ms, heartbeat={Heartbeat}ms)",
             _options.LiveUpdates, _options.LiveInterval.TotalMilliseconds, _options.HeartbeatInterval.TotalMilliseconds);
 
@@ -73,7 +80,7 @@ internal sealed class AjazzAk820UpdateQueue : UpdateQueue
                 if (index < 0 || index >= AjazzAk820KeyMap.KeyCount)
                     continue;
 
-                _keyColors[index] = (color.GetR(), color.GetG(), color.GetB());
+                _keyColors[index] = AjazzAk820ColorAdjustment.Apply((color.GetR(), color.GetG(), color.GetB()), _options);
             }
 
             if (_options.LiveUpdates)
@@ -173,7 +180,15 @@ internal sealed class AjazzAk820UpdateQueue : UpdateQueue
                 continue;
             }
 
-            _wake.WaitOne(waitMs);
+            try
+            {
+                _wake.WaitOne(waitMs);
+            }
+            catch (ObjectDisposedException)
+            {
+                // Dispose won the race while this thread was still running.
+                return;
+            }
         }
     }
 
