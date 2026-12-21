@@ -5,5 +5,9 @@
   "channels": [
     { "name": "ARGB Channel 1", "ledCount": 60, "dataOffset": 0 },
     { "name": "ARGB Channel 2", "ledCount": 60, "dataOffset": 60 }
-  ]
+  ],
+  "keyboardLiveUpdates": true,
+  "keyboardLiveIntervalMs": 60,
+  "keyboardLiveHeartbeatMs": 1000,
+  "keyboardMinIntervalSeconds": 300
 }

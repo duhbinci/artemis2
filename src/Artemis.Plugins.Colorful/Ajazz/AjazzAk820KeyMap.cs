@@ -23,6 +23,12 @@ public static class AjazzAk820KeyMap
     /// <summary>Size of the colour bank sent to the keyboard.</summary>
     public const int BankLength = 576;
 
+    /// <summary>Size of a live per-key frame sent via command 0x20 (8 x 64 bytes).</summary>
+    public const int LiveFrameLength = 512;
+
+    /// <summary>Number of 64-byte chunks in a live per-key frame.</summary>
+    public const int LiveFrameChunkCount = LiveFrameLength / 64;
+
     /// <summary>
     /// Builds the 576-byte colour bank: [light index, R, G, B] per LED,
     /// with the AA 55 delimiter in the last two bytes.
@@ -46,5 +52,28 @@ public static class AjazzAk820KeyMap
         bank[BankLength - 2] = 0xAA;
         bank[BankLength - 1] = 0x55;
         return bank;
+    }
+
+    /// <summary>
+    /// Builds the 512-byte live per-key frame used by command 0x20: a sequential
+    /// list of 4-byte entries [light index, R, G, B], zero-padded to 512 bytes.
+    /// Unlike the flash colour bank, the entries are packed back-to-back.
+    /// </summary>
+    public static byte[] BuildLiveFrame(ReadOnlySpan<(byte r, byte g, byte b)> keyColors)
+    {
+        if (keyColors.Length != KeyCount)
+            throw new ArgumentException($"Expected {KeyCount} key colors, got {keyColors.Length}.", nameof(keyColors));
+
+        byte[] frame = new byte[LiveFrameLength];
+        for (int key = 0; key < KeyCount; key++)
+        {
+            int offset = key * 4;
+            frame[offset] = (byte)LightIndices[key];
+            frame[offset + 1] = keyColors[key].r;
+            frame[offset + 2] = keyColors[key].g;
+            frame[offset + 3] = keyColors[key].b;
+        }
+
+        return frame;
     }
 }

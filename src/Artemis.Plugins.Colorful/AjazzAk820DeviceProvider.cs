@@ -31,7 +31,7 @@ public sealed class AjazzAk820DeviceProvider : DeviceProvider
     }
 
     public override IRGBDeviceProvider RgbDeviceProvider => _rgbDeviceProvider ??= new AjazzAk820RgbDeviceProvider(
-        AjazzAk820Settings.LoadMinimumWriteInterval(Path.Combine(_plugin.Directory.FullName, "config.json")));
+        AjazzAk820Settings.Load(Path.Combine(_plugin.Directory.FullName, "config.json")));
 
     public override void Enable()
     {

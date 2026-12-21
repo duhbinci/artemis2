@@ -26,6 +26,7 @@ public sealed class AjazzAk820Transport : IDisposable
     private const byte CommandSave = 0x02;
     private const byte CommandMode = 0x13;
     private const byte CommandStart = 0x18;
+    private const byte CommandLive = 0x20;
     private const byte CommandBank = 0x23;
     private const byte CommandFinish = 0xF0;
 
@@ -35,6 +36,7 @@ public sealed class AjazzAk820Transport : IDisposable
     private readonly HidStream _stream;
     private readonly object _writeLock = new();
     private bool _disposed;
+    private bool _liveModeSelected;
 
     private AjazzAk820Transport(HidStream stream)
     {
@@ -122,6 +124,53 @@ public sealed class AjazzAk820Transport : IDisposable
             Send(Control(CommandSave, 0x00, 0));
             Send(Control(CommandFinish, 0x00, 0));
         }
+    }
+
+    /// <summary>
+    /// Streams a per-key frame through the vendor live path (command 0x20).
+    /// This writes the frame to the keyboard's volatile staging buffer and does
+    /// not touch flash, unlike <see cref="ApplyPerKey"/>. The frame is sent as
+    /// a 512-byte payload of packed [light index, R, G, B] entries followed by
+    /// SAVE (0x02). Callers must resend periodically (a heartbeat) because the
+    /// keyboard reverts to its stored bank after a few seconds without a frame.
+    /// </summary>
+    public void ApplyLivePerKey(ReadOnlySpan<(byte r, byte g, byte b)> keyColors)
+    {
+        if (_disposed)
+            return;
+
+        byte[] frame = AjazzAk820KeyMap.BuildLiveFrame(keyColors);
+        lock (_writeLock)
+        {
+            if (_disposed)
+                return;
+
+            if (!_liveModeSelected)
+            {
+                SelectCustomMode();
+                _liveModeSelected = true;
+            }
+
+            // Vendor live upload: write-only feature reports with no per-chunk
+            // readback, matching FUN_0044F0C0 / FUN_004329E0.
+            _stream.SetFeature(Control(CommandLive, 0x00, AjazzAk820KeyMap.LiveFrameChunkCount));
+            for (int chunk = 0; chunk < AjazzAk820KeyMap.LiveFrameChunkCount; chunk++)
+            {
+                byte[] payload = new byte[FeatureReportLength];
+                Array.Copy(frame, chunk * 64, payload, 1, 64);
+                _stream.SetFeature(payload);
+            }
+            _stream.SetFeature(Control(CommandSave, 0x00, 0));
+        }
+    }
+
+    private void SelectCustomMode()
+    {
+        Send(Control(CommandStart, 0x00, 0));
+        Send(Control(CommandMode, 0x00, 1));
+        Send(CustomModeData());
+        Send(Control(CommandSave, 0x00, 0));
+        Send(Control(CommandFinish, 0x00, 0));
     }
 
     private static byte[] Control(byte command, byte subCommand, ushort value)

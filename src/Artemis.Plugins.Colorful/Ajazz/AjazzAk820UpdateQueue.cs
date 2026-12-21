@@ -1,53 +1,177 @@
+using System.Diagnostics;
 using RGB.NET.Core;
 
 namespace Artemis.Plugins.Colorful.Ajazz;
 
 /// <summary>
 /// Collects per-key colors from RGB.NET and uploads them to the keyboard.
-/// Writes are throttled because the keyboard stores every colour bank in flash
-/// memory with limited write endurance.
+/// By default frames are streamed through the RAM-only live path (0x20) on a
+/// background worker so Artemis updates never block on HID I/O and no flash
+/// writes occur. A periodic heartbeat keeps the keyboard's live mode alive.
+/// When live updates are disabled, writes fall back to the throttled flash
+/// colour-bank path (0x23).
 /// </summary>
 internal sealed class AjazzAk820UpdateQueue : UpdateQueue
 {
     private readonly AjazzAk820Transport _transport;
-    private readonly TimeSpan _minimumWriteInterval;
+    private readonly AjazzAk820Options _options;
     private readonly (byte r, byte g, byte b)[] _keyColors = new (byte, byte, byte)[AjazzAk820KeyMap.KeyCount];
     private readonly (byte r, byte g, byte b)[] _lastSent = new (byte, byte, byte)[AjazzAk820KeyMap.KeyCount];
+    private readonly (byte r, byte g, byte b)[] _sendBuffer = new (byte, byte, byte)[AjazzAk820KeyMap.KeyCount];
+    private readonly object _sync = new();
+    private readonly AutoResetEvent _wake = new(false);
+    private Thread? _liveThread;
     private long _lastWriteTick;
     private bool _hasSent;
+    private bool _hasLiveData;
+    private bool _disposed;
 
-    public AjazzAk820UpdateQueue(IDeviceUpdateTrigger updateTrigger, AjazzAk820Transport transport, TimeSpan minimumWriteInterval)
+    public AjazzAk820UpdateQueue(IDeviceUpdateTrigger updateTrigger, AjazzAk820Transport transport, AjazzAk820Options options)
         : base(updateTrigger)
     {
         _transport = transport;
-        _minimumWriteInterval = minimumWriteInterval;
+        _options = options;
+
+        if (_options.LiveUpdates)
+        {
+            _liveThread = new Thread(LiveLoop)
+            {
+                IsBackground = true,
+                Name = "AJAZZ AK820 live update"
+            };
+            _liveThread.Start();
+        }
     }
 
     protected override bool Update(ReadOnlySpan<(object key, Color color)> dataSet)
     {
-        foreach ((object key, Color color) in dataSet)
+        lock (_sync)
         {
-            if (key is not LedId ledId)
-                continue;
+            if (_disposed)
+                return true;
 
-            int index = (int)ledId - (int)LedId.LedStripe1;
-            if (index < 0 || index >= AjazzAk820KeyMap.KeyCount)
-                continue;
+            foreach ((object key, Color color) in dataSet)
+            {
+                if (key is not LedId ledId)
+                    continue;
 
-            _keyColors[index] = (color.GetR(), color.GetG(), color.GetB());
+                int index = (int)ledId - (int)LedId.LedStripe1;
+                if (index < 0 || index >= AjazzAk820KeyMap.KeyCount)
+                    continue;
+
+                _keyColors[index] = (color.GetR(), color.GetG(), color.GetB());
+            }
+
+            if (_options.LiveUpdates)
+            {
+                if (dataSet.Length > 0)
+                {
+                    _hasLiveData = true;
+                    _wake.Set();
+                }
+                return true;
+            }
+
+            if (_hasSent && _keyColors.AsSpan().SequenceEqual(_lastSent))
+                return true;
+
+            long now = Environment.TickCount64;
+            if (_lastWriteTick != 0 && now - _lastWriteTick < _options.MinimumWriteInterval.TotalMilliseconds)
+                return true; // Retried by the next update
+
+            _transport.ApplyPerKey(_keyColors);
+            _keyColors.CopyTo(_lastSent, 0);
+            _lastWriteTick = now;
+            _hasSent = true;
+            return true;
+        }
+    }
+
+    private void LiveLoop()
+    {
+        Stopwatch clock = Stopwatch.StartNew();
+        long lastSendMs = 0;
+        bool hasSent = false;
+
+        while (true)
+        {
+            bool shouldSend = false;
+            int waitMs;
+            lock (_sync)
+            {
+                if (_disposed)
+                    return;
+
+                if (!_hasLiveData)
+                {
+                    waitMs = 100;
+                }
+                else
+                {
+                    long now = clock.ElapsedMilliseconds;
+                    bool different = !hasSent || !_keyColors.AsSpan().SequenceEqual(_lastSent);
+                    long intervalMs = (long)(different
+                        ? _options.LiveInterval.TotalMilliseconds
+                        : _options.HeartbeatInterval.TotalMilliseconds);
+                    long due = hasSent ? lastSendMs + intervalMs : 0;
+
+                    if (now >= due)
+                    {
+                        _keyColors.CopyTo(_sendBuffer, 0);
+                        shouldSend = true;
+                        waitMs = 0;
+                    }
+                    else
+                    {
+                        waitMs = (int)Math.Clamp(due - now, 1, 100);
+                    }
+                }
+            }
+
+            if (shouldSend)
+            {
+                try
+                {
+                    _transport.ApplyLivePerKey(_sendBuffer);
+                    lock (_sync)
+                    {
+                        _sendBuffer.CopyTo(_lastSent, 0);
+                        hasSent = true;
+                        lastSendMs = clock.ElapsedMilliseconds;
+                    }
+                }
+                catch
+                {
+                    // The device may be busy or disconnected; retry later.
+                    Thread.Sleep(100);
+                }
+                continue;
+            }
+
+            _wake.WaitOne(waitMs);
+        }
+    }
+
+    public override void Dispose()
+    {
+        Thread? thread;
+        lock (_sync)
+        {
+            if (_disposed)
+            {
+                base.Dispose();
+                return;
+            }
+
+            _disposed = true;
+            thread = _liveThread;
+            _liveThread = null;
         }
 
-        if (_hasSent && _keyColors.AsSpan().SequenceEqual(_lastSent))
-            return true;
-
-        long now = Environment.TickCount64;
-        if (_lastWriteTick != 0 && now - _lastWriteTick < _minimumWriteInterval.TotalMilliseconds)
-            return true; // Retried by the next update
-
-        _transport.ApplyPerKey(_keyColors);
-        _keyColors.CopyTo(_lastSent, 0);
-        _lastWriteTick = now;
-        _hasSent = true;
-        return true;
+        _wake.Set();
+        if (thread != null && thread.IsAlive && thread != Thread.CurrentThread)
+            thread.Join(2000);
+        _wake.Dispose();
+        base.Dispose();
     }
 }

@@ -63,6 +63,20 @@ See `config.example.json` in this repository for the format:
 - `dataLedCount`: total LEDs in the RGB data frame sent to the controller.
 - `channels`: one entry per ARGB header, with `name`, `ledCount` and an optional
   `dataOffset` (defaults to the running total of previous channels).
+- `keyboardLiveUpdates` (default `true`): stream AJAZZ AK820 Pro per-key colours
+  through the RAM-only live frame path (no repeated flash writes). Set to
+  `false` to fall back to the throttled flash-bank path.
+- `keyboardLiveIntervalMs` (default `60`): minimum interval between live
+  keyboard frames while colours are changing.
+- `keyboardLiveHeartbeatMs` (default `1000`): how often the last live frame is
+  resent while colours are static, so the keyboard keeps its live state.
+- `keyboardMinIntervalSeconds` (default `300`): minimum interval between
+  flash-bank writes when `keyboardLiveUpdates` is `false`.
+
+The keyboard switches to per-key custom mode once per provider session; the
+remaining lighting updates are RAM-only while Artemis is running. Closing
+Artemis (or power-cycling the keyboard) returns it to its last flash-persisted
+colour bank.
 
 After editing the file, use **Reload** for the plugin in Artemis's Settings >
 Plugins, or restart Artemis. The device layout is generated from the same

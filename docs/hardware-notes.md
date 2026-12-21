@@ -90,7 +90,7 @@ bank upload is a flash write, the plugin throttles keyboard writes to one every
 300 seconds by default (`keyboardMinIntervalSeconds` in `config.json`); true
 frame-rate streaming is not possible through this path.
 
-### Vendor-driver live per-key path (decoded, pending hardware verification)
+### Vendor-driver live per-key path (verified on hardware)
 
 Static analysis of the official installer V1.0.0.5
 (`DeviceDriver.exe` SHA-256
@@ -100,19 +100,46 @@ per-key path used by the vendor app:
 
 - Live frame upload (`FUN_00427E10` and `FUN_004329E0`): command `04 20` with
   payload byte 8 = `8` for the wired variant, followed by eight raw 64-byte
-  chunks (512 bytes), then SAVE (`02`). No START/END wrapper.
-- The 512-byte frame is up to 128 entries of four bytes
-  `[light index, R, G, B]`; entry 0 of `FUN_00427E10` comes from a
+  chunks (512 bytes), then SAVE (`02`). No START/END wrapper. The vendor bulk
+  sender writes feature reports without reading responses between chunks.
+- The 512-byte frame is a sequential list of up to 128 four-byte entries
+  `[light index, R, G, B]`, zero-padded. Entry 0 of `FUN_00427E10` comes from a
   key-id-to-light-index map and its RGB is scaled by a per-item brightness
-  factor. `FUN_004329E0` writes the RGB bytes directly.
+  factor. `FUN_004329E0` writes the RGB bytes directly. The plugin sends 82
+  packed entries in layout order (`AjazzAk820KeyMap.BuildLiveFrame`), matching
+  the verified `0x23` bank order.
 - Live state readback (`FUN_0042AEE0`): `04 F5` with payload byte 8 = `9`,
   ACK, then nine 64-byte response chunks. The response is indexed by
   `light index * 4` with R/G/B at offsets +1/+2/+3.
 - Firmware community analysis (`ak820ctl`) shows the `0x23` handler calls the
   flash I/O helper for `0x9C00`, while the `0x20` handler only sets a state
-  byte and has no flash I/O call, which is consistent with `0x20` staging a RAM
-  frame. Whether the trailing SAVE (`02`) commits that RAM frame to flash still
-  needs to be tested on hardware.
+  byte and has no flash I/O call.
+
+Verified behavior on the target unit (2026-12-21):
+
+- `0x20` header + eight chunks + SAVE updates all 81 vendor keys live within
+  one frame; the plugin's extra `End` light index (122) is ignored by the
+  keyboard.
+- The live frame is RAM-only: after closing the HID handle (or power-cycling),
+  the keyboard returns to the previously stored flash bank. Nothing about the
+  stored `0x23` bank changed.
+- The live frame holds while the HID handle stays open, but reverts to the
+  stored bank after roughly 3-4 seconds with no further live frames. A
+  periodic heartbeat frame is therefore required while Artemis displays a
+  static colour.
+- Wire timing: the 10 feature reports take about 60 ms when sent back-to-back
+  without sleeps or response reads (~16.7 Hz). Vendor-style 35/50 ms delays and
+  ACK reads reduce this to ~5.3 Hz.
+- The keyboard applies a red-channel scaling of about 170/255 (0xAA/0xFF) to
+  live frames (200 -> 133, 255 -> 170); green and blue are passed through
+  unchanged.
+
+The plugin switches the keyboard to custom mode once per provider session
+(one persist flash write), then streams `0x20` frames on a background worker.
+While colours change it sends at `keyboardLiveIntervalMs` (default 60 ms); when
+colours are unchanged it sends a heartbeat every `keyboardLiveHeartbeatMs`
+(default 1000 ms). `keyboardLiveUpdates: false` restores the legacy throttled
+`0x23` flash-bank path (`keyboardMinIntervalSeconds`, default 300).
 
 The wired keyboard (`0C45:8009`) must be connected by USB cable for the probe;
 the 2.4 GHz dongle (`0C45:FDFD`) has a different HID interface and is out of
