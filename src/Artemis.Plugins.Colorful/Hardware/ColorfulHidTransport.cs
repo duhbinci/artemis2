@@ -13,6 +13,7 @@ public sealed class ColorfulHidTransport : IDisposable
     private readonly HidStream _stream;
     private readonly object _writeLock = new();
     private readonly byte[] _packet = new byte[ColorfulDeviceConfiguration.PacketLength];
+    private byte[]? _lastSentColors;
     private bool _disposed;
 
     private ColorfulHidTransport(HidStream stream)
@@ -61,7 +62,9 @@ public sealed class ColorfulHidTransport : IDisposable
 
     /// <summary>
     /// Sends a full RGB frame. The controller expects fixed 65-byte packets of
-    /// 20 LEDs each, terminated by a packet with index 0xFF.
+    /// 20 LEDs each, terminated by a packet with index 0xFF. Packets whose
+    /// colors did not change since the last frame are skipped to reduce USB
+    /// traffic and latency; the controller keeps the previous values.
     /// </summary>
     public void SendFrame(ReadOnlySpan<byte> rgbData)
     {
@@ -69,17 +72,34 @@ public sealed class ColorfulHidTransport : IDisposable
             return;
 
         int packetCount = rgbData.Length / 3 / ColorfulDeviceConfiguration.LedsPerPacket;
+        int packetColorBytes = ColorfulDeviceConfiguration.LedsPerPacket * 3;
         lock (_writeLock)
         {
-            for (int packetIndex = 0; packetIndex < packetCount; packetIndex++)
+            if (_lastSentColors == null || _lastSentColors.Length != rgbData.Length)
             {
-                ReadOnlySpan<byte> colors = rgbData.Slice(
-                    packetIndex * ColorfulDeviceConfiguration.LedsPerPacket * 3,
-                    ColorfulDeviceConfiguration.LedsPerPacket * 3);
-                WritePacket((byte)packetIndex, colors);
+                _lastSentColors = new byte[rgbData.Length];
+                rgbData.CopyTo(_lastSentColors);
+                for (int packetIndex = 0; packetIndex < packetCount; packetIndex++)
+                    WritePacket((byte)packetIndex, rgbData.Slice(packetIndex * packetColorBytes, packetColorBytes));
+                WritePacket(0xFF, ReadOnlySpan<byte>.Empty);
+                return;
             }
 
-            WritePacket(0xFF, ReadOnlySpan<byte>.Empty);
+            bool anyChanged = false;
+            for (int packetIndex = 0; packetIndex < packetCount; packetIndex++)
+            {
+                int offset = packetIndex * packetColorBytes;
+                ReadOnlySpan<byte> colors = rgbData.Slice(offset, packetColorBytes);
+                if (colors.SequenceEqual(_lastSentColors.AsSpan(offset, packetColorBytes)))
+                    continue;
+
+                colors.CopyTo(_lastSentColors.AsSpan(offset, packetColorBytes));
+                WritePacket((byte)packetIndex, colors);
+                anyChanged = true;
+            }
+
+            if (anyChanged)
+                WritePacket(0xFF, ReadOnlySpan<byte>.Empty);
         }
     }
 

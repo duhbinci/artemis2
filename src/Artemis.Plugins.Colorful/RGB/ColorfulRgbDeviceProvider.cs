@@ -12,7 +12,7 @@ public sealed class ColorfulRgbDeviceProvider : AbstractRGBDeviceProvider
     private ColorfulHidTransport? _transport;
 
     public ColorfulRgbDeviceProvider(ColorfulDeviceConfiguration configuration)
-        : base(30.0)
+        : base(0.0)
     {
         _configuration = configuration;
     }
