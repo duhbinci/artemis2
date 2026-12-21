@@ -73,6 +73,23 @@ The keyboard stores lighting changes in flash, so writes are throttled to one
 every 5 seconds by the plugin. The red keys sometimes visible are the
 battery/charging indicator LEDs, which are not addressable.
 
+### Per-key colours (verified)
+
+Per-key output uses the custom-mode colour bank, confirmed on the target unit
+(all keys purple, W red):
+
+1. Mode session: START (`18`, flag 0), lighting preamble (`13`, flag 1),
+   mode-80 packet (brightness at payload byte 9, `AA 55` at 14-15),
+   SAVE (`02`), END (`F0`).
+2. Bank session: START, `23` with payload byte 8 = 9, nine raw 64-byte
+   payloads containing the 576-byte bank, SAVE, END.
+
+The bank stores `[light index, R, G, B]` at `light index * 4` with `AA 55` in
+bytes 574-575. Light indices follow the vendor ANSI layout table. Because every
+bank upload is a flash write, the plugin throttles keyboard writes to one every
+300 seconds by default (`keyboardMinIntervalSeconds` in `config.json`); true
+frame-rate streaming is not possible through this path.
+
 ## MONTECH SKY 3 lighting
 
 The case's horizon ARGB strip and case fans are expected to be controlled
