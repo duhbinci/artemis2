@@ -8,18 +8,17 @@ namespace Artemis.Plugins.Colorful.Hardware;
 /// No SignalRGB or OpenRGB software is involved: the packet format follows the
 /// protocol documented in the community driver Colorful_Motherboard_Controller.js.
 /// </summary>
-public sealed class ColorfulHidTransport : IDisposable
+public sealed class ColorfulHidTransport : IDisposable, IColorfulFrameSink
 {
-    private readonly HidStream _stream;
+    private readonly IHidReportChannel _stream;
     private readonly object _writeLock = new();
     private readonly byte[] _packet = new byte[ColorfulDeviceConfiguration.PacketLength];
     private byte[]? _lastSentColors;
     private bool _disposed;
 
-    private ColorfulHidTransport(HidStream stream)
+    internal ColorfulHidTransport(IHidReportChannel stream)
     {
         _stream = stream;
-        _stream.WriteTimeout = 1000;
     }
 
     /// <summary>
@@ -38,10 +37,25 @@ public sealed class ColorfulHidTransport : IDisposable
             if (!device.TryOpen(out HidStream stream))
                 continue;
 
-            return new ColorfulHidTransport(stream);
+            return new ColorfulHidTransport(new HidStreamReportChannel(stream));
         }
 
         return null;
+    }
+
+    private sealed class HidStreamReportChannel : IHidReportChannel
+    {
+        private readonly HidStream _stream;
+
+        public HidStreamReportChannel(HidStream stream)
+        {
+            _stream = stream;
+            _stream.WriteTimeout = 1000;
+        }
+
+        public void Write(byte[] buffer) => _stream.Write(buffer);
+
+        public void Dispose() => _stream.Dispose();
     }
 
     private static bool HasLightingInterface(HidDevice device)

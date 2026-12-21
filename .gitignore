@@ -1,5 +1,10 @@
 bin/
 obj/
 dist/
+TestResults/
+*.coverage
+*.coveragexml
+coverage*.json
+coverage*.xml
 .vs/
 *.user

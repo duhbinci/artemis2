@@ -53,6 +53,17 @@ dotnet build .\src\Artemis.Plugins.Colorful\Artemis.Plugins.Colorful.csproj -c R
 Restart Artemis afterwards. The device appears under Settings > Devices as
 **Colorful B850M-MEOW WIFI7 Motherboard** once the controller is connected.
 
+## Tests
+
+```powershell
+dotnet test .\tests\Artemis.Plugins.Colorful.Tests\Artemis.Plugins.Colorful.Tests.csproj -p:Platform=x64 `
+  -p:CollectCoverage=true -p:CoverletOutputFormat=cobertura -p:Threshold=80 -p:ThresholdType=line -p:ThresholdStat=total
+```
+
+The test suite covers protocol framing for both HID transports, key-map and
+layout generation, configuration parsing/sanitization, color update queues and
+live-streaming behavior. CI enforces a minimum of 80% line coverage.
+
 ## Configuration
 
 The channel/LED layout can be changed without rebuilding the plugin by placing a

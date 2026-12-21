@@ -9,11 +9,11 @@ namespace Artemis.Plugins.Colorful.RGB;
 /// </summary>
 internal sealed class ColorfulUpdateQueue : UpdateQueue
 {
-    private readonly ColorfulHidTransport _transport;
+    private readonly IColorfulFrameSink _transport;
     private readonly ColorfulDeviceConfiguration _configuration;
     private readonly byte[] _rgbData;
 
-    public ColorfulUpdateQueue(IDeviceUpdateTrigger updateTrigger, ColorfulHidTransport transport, ColorfulDeviceConfiguration configuration)
+    public ColorfulUpdateQueue(IDeviceUpdateTrigger updateTrigger, IColorfulFrameSink transport, ColorfulDeviceConfiguration configuration)
         : base(updateTrigger)
     {
         _transport = transport;

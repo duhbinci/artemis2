@@ -8,6 +8,16 @@ namespace Artemis.Plugins.Colorful.Ajazz;
 /// </summary>
 public static class AjazzAk820LayoutGenerator
 {
+    private const int Margin = 10;
+    private const int Spacing = 30;
+    private const int KeySize = 25;
+
+    /// <summary>Total width of the generated layout, in pixels.</summary>
+    public const int TotalWidth = Margin * 2 + (AjazzAk820Layout.Columns - 1) * Spacing + KeySize;
+
+    /// <summary>Total height of the generated layout, in pixels.</summary>
+    public const int TotalHeight = Margin * 2 + (AjazzAk820Layout.Rows - 1) * Spacing + KeySize;
+
     public static string EnsureLayoutFile()
     {
         string directory = Path.Combine(
@@ -34,10 +44,10 @@ public static class AjazzAk820LayoutGenerator
         sb.AppendLine("  <Type>Keyboard</Type>");
         sb.AppendLine("  <Vendor>AJAZZ</Vendor>");
         sb.AppendLine("  <Model>AK820 Pro</Model>");
-        sb.AppendLine($"  <Width>{Format(AjazzAk820Layout.Columns * 30)}</Width>");
-        sb.AppendLine($"  <Height>{Format(AjazzAk820Layout.Rows * 30)}</Height>");
-        sb.AppendLine("  <LedUnitWidth>30</LedUnitWidth>");
-        sb.AppendLine("  <LedUnitHeight>30</LedUnitHeight>");
+        sb.AppendLine($"  <Width>{Format(TotalWidth)}</Width>");
+        sb.AppendLine($"  <Height>{Format(TotalHeight)}</Height>");
+        sb.AppendLine("  <LedUnitWidth>1</LedUnitWidth>");
+        sb.AppendLine("  <LedUnitHeight>1</LedUnitHeight>");
         sb.AppendLine("  <Leds>");
 
         int index = 0;
@@ -45,10 +55,10 @@ public static class AjazzAk820LayoutGenerator
         {
             index++;
             sb.AppendLine($"    <Led Id=\"LedStripe{index}\">");
-            sb.AppendLine($"      <X>{10 + x * 30}</X>");
-            sb.AppendLine($"      <Y>{10 + y * 30}</Y>");
-            sb.AppendLine("      <Width>25</Width>");
-            sb.AppendLine("      <Height>25</Height>");
+            sb.AppendLine($"      <X>{Margin + x * Spacing}</X>");
+            sb.AppendLine($"      <Y>{Margin + y * Spacing}</Y>");
+            sb.AppendLine($"      <Width>{KeySize}</Width>");
+            sb.AppendLine($"      <Height>{KeySize}</Height>");
             sb.AppendLine("    </Led>");
         }
 

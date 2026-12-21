@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using RGB.NET.Core;
+using Serilog;
 
 namespace Artemis.Plugins.Colorful.Ajazz;
 
@@ -13,8 +14,9 @@ namespace Artemis.Plugins.Colorful.Ajazz;
 /// </summary>
 internal sealed class AjazzAk820UpdateQueue : UpdateQueue
 {
-    private readonly AjazzAk820Transport _transport;
+    private readonly IAjazzAk820Sink _transport;
     private readonly AjazzAk820Options _options;
+    private readonly ILogger? _logger;
     private readonly (byte r, byte g, byte b)[] _keyColors = new (byte, byte, byte)[AjazzAk820KeyMap.KeyCount];
     private readonly (byte r, byte g, byte b)[] _lastSent = new (byte, byte, byte)[AjazzAk820KeyMap.KeyCount];
     private readonly (byte r, byte g, byte b)[] _sendBuffer = new (byte, byte, byte)[AjazzAk820KeyMap.KeyCount];
@@ -24,13 +26,19 @@ internal sealed class AjazzAk820UpdateQueue : UpdateQueue
     private long _lastWriteTick;
     private bool _hasSent;
     private bool _hasLiveData;
+    private bool _firstUpdateLogged;
+    private bool _firstLiveFrameLogged;
+    private bool _anyUpdateLogged;
     private bool _disposed;
 
-    public AjazzAk820UpdateQueue(IDeviceUpdateTrigger updateTrigger, AjazzAk820Transport transport, AjazzAk820Options options)
+    public AjazzAk820UpdateQueue(IDeviceUpdateTrigger updateTrigger, IAjazzAk820Sink transport, AjazzAk820Options options, ILogger? logger = null)
         : base(updateTrigger)
     {
         _transport = transport;
         _options = options;
+        _logger = logger;
+        _logger?.Debug("AK820 update queue created (live={Live}, interval={Interval}ms, heartbeat={Heartbeat}ms)",
+            _options.LiveUpdates, _options.LiveInterval.TotalMilliseconds, _options.HeartbeatInterval.TotalMilliseconds);
 
         if (_options.LiveUpdates)
         {
@@ -50,6 +58,12 @@ internal sealed class AjazzAk820UpdateQueue : UpdateQueue
             if (_disposed)
                 return true;
 
+            if (!_anyUpdateLogged)
+            {
+                _anyUpdateLogged = true;
+                _logger?.Debug("AK820 queue Update called (dataset={Count})", dataSet.Length);
+            }
+
             foreach ((object key, Color color) in dataSet)
             {
                 if (key is not LedId ledId)
@@ -66,6 +80,11 @@ internal sealed class AjazzAk820UpdateQueue : UpdateQueue
             {
                 if (dataSet.Length > 0)
                 {
+                    if (!_firstUpdateLogged)
+                    {
+                        _firstUpdateLogged = true;
+                        _logger?.Debug("AK820 queue received first update ({Count} LEDs)", dataSet.Length);
+                    }
                     _hasLiveData = true;
                     _wake.Set();
                 }
@@ -139,10 +158,16 @@ internal sealed class AjazzAk820UpdateQueue : UpdateQueue
                         hasSent = true;
                         lastSendMs = clock.ElapsedMilliseconds;
                     }
+                    if (!_firstLiveFrameLogged)
+                    {
+                        _firstLiveFrameLogged = true;
+                        _logger?.Debug("AK820 first live frame sent");
+                    }
                 }
-                catch
+                catch (Exception e)
                 {
                     // The device may be busy or disconnected; retry later.
+                    _logger?.Debug(e, "AK820 live frame failed: {Message}", e.Message);
                     Thread.Sleep(100);
                 }
                 continue;
@@ -168,6 +193,7 @@ internal sealed class AjazzAk820UpdateQueue : UpdateQueue
             _liveThread = null;
         }
 
+        _logger?.Debug("AK820 update queue disposing");
         _wake.Set();
         if (thread != null && thread.IsAlive && thread != Thread.CurrentThread)
             thread.Join(2000);
@@ -175,3 +201,4 @@ internal sealed class AjazzAk820UpdateQueue : UpdateQueue
         base.Dispose();
     }
 }
+

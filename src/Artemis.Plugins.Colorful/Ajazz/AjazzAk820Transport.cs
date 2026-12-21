@@ -12,7 +12,7 @@ namespace Artemis.Plugins.Colorful.Ajazz;
 /// change ends with SAVE (0x02) and END (0xF0).
 /// Lighting writes are stored by the keyboard, so callers must throttle them.
 /// </summary>
-public sealed class AjazzAk820Transport : IDisposable
+public sealed class AjazzAk820Transport : IDisposable, IAjazzAk820Sink
 {
     public const int VendorId = 0x0C45;
     public const int ProductId = 0x8009;
@@ -20,8 +20,8 @@ public sealed class AjazzAk820Transport : IDisposable
     public const uint Usage = 0x0001;
 
     private const int FeatureReportLength = 65; // report ID + 64 payload bytes
-    private const int CommandDelayMs = 35;
-    private const int ResponseDelayMs = 50;
+    private const int DefaultCommandDelayMs = 35;
+    private const int DefaultResponseDelayMs = 50;
 
     private const byte CommandSave = 0x02;
     private const byte CommandMode = 0x13;
@@ -33,16 +33,18 @@ public sealed class AjazzAk820Transport : IDisposable
     private const byte ModeBreath = 0x07;
     private const byte ModeCustom = 0x80;
 
-    private readonly HidStream _stream;
+    private readonly IFeatureReportChannel _stream;
+    private readonly int _commandDelayMs;
+    private readonly int _responseDelayMs;
     private readonly object _writeLock = new();
     private bool _disposed;
     private bool _liveModeSelected;
 
-    private AjazzAk820Transport(HidStream stream)
+    internal AjazzAk820Transport(IFeatureReportChannel stream, int commandDelayMs = DefaultCommandDelayMs, int responseDelayMs = DefaultResponseDelayMs)
     {
         _stream = stream;
-        _stream.WriteTimeout = 1000;
-        _stream.ReadTimeout = 500;
+        _commandDelayMs = Math.Max(0, commandDelayMs);
+        _responseDelayMs = Math.Max(0, responseDelayMs);
     }
 
     public static AjazzAk820Transport? TryOpen()
@@ -54,10 +56,28 @@ public sealed class AjazzAk820Transport : IDisposable
             if (!device.TryOpen(out HidStream stream))
                 continue;
 
-            return new AjazzAk820Transport(stream);
+            return new AjazzAk820Transport(new HidStreamFeatureChannel(stream));
         }
 
         return null;
+    }
+
+    private sealed class HidStreamFeatureChannel : IFeatureReportChannel
+    {
+        private readonly HidStream _stream;
+
+        public HidStreamFeatureChannel(HidStream stream)
+        {
+            _stream = stream;
+            _stream.WriteTimeout = 1000;
+            _stream.ReadTimeout = 500;
+        }
+
+        public void SetFeature(byte[] buffer) => _stream.SetFeature(buffer);
+
+        public void GetFeature(byte[] buffer) => _stream.GetFeature(buffer);
+
+        public void Dispose() => _stream.Dispose();
     }
 
     private static bool HasControlInterface(HidDevice device)
@@ -215,9 +235,11 @@ public sealed class AjazzAk820Transport : IDisposable
 
     private void Send(byte[] buffer)
     {
-        Thread.Sleep(CommandDelayMs);
+        if (_commandDelayMs > 0)
+            Thread.Sleep(_commandDelayMs);
         _stream.SetFeature(buffer);
-        Thread.Sleep(ResponseDelayMs);
+        if (_responseDelayMs > 0)
+            Thread.Sleep(_responseDelayMs);
 
         // The vendor driver reads back the feature response after every command.
         try

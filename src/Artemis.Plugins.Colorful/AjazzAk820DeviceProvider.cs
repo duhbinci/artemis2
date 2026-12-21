@@ -31,7 +31,7 @@ public sealed class AjazzAk820DeviceProvider : DeviceProvider
     }
 
     public override IRGBDeviceProvider RgbDeviceProvider => _rgbDeviceProvider ??= new AjazzAk820RgbDeviceProvider(
-        AjazzAk820Settings.Load(Path.Combine(_plugin.Directory.FullName, "config.json")));
+        AjazzAk820Settings.Load(Path.Combine(_plugin.Directory.FullName, "config.json")), _logger);
 
     public override void Enable()
     {
@@ -48,8 +48,12 @@ public sealed class AjazzAk820DeviceProvider : DeviceProvider
         _rgbDeviceProvider = null;
     }
 
-    public override ArtemisLayout LoadLayout(ArtemisDevice device) =>
-        new(AjazzAk820LayoutGenerator.EnsureLayoutFile());
+    public override ArtemisLayout LoadLayout(ArtemisDevice device)
+    {
+        string path = AjazzAk820LayoutGenerator.EnsureLayoutFile();
+        _logger.Debug("AK820 LoadLayout for {Device}: {Path}", device.Identifier, path);
+        return new(path);
+    }
 
     public override string GetLogicalLayout(IKeyboard keyboard) => "US";
 

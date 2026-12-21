@@ -51,8 +51,8 @@ public static class ColorfulLayoutGenerator
         sb.AppendLine($"  <Model>{Escape(configuration.Model)}</Model>");
         sb.AppendLine($"  <Width>{Format(width)}</Width>");
         sb.AppendLine($"  <Height>{Format(height)}</Height>");
-        sb.AppendLine("  <LedUnitWidth>30</LedUnitWidth>");
-        sb.AppendLine("  <LedUnitHeight>115</LedUnitHeight>");
+        sb.AppendLine("  <LedUnitWidth>1</LedUnitWidth>");
+        sb.AppendLine("  <LedUnitHeight>1</LedUnitHeight>");
         sb.AppendLine("  <Leds>");
 
         int ledIndex = 0;

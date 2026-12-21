@@ -1,4 +1,5 @@
 using RGB.NET.Core;
+using Serilog;
 
 namespace Artemis.Plugins.Colorful.Ajazz;
 
@@ -8,17 +9,20 @@ namespace Artemis.Plugins.Colorful.Ajazz;
 public sealed class AjazzAk820RgbDeviceProvider : AbstractRGBDeviceProvider
 {
     private readonly AjazzAk820Options _options;
+    private readonly ILogger? _logger;
     private AjazzAk820Transport? _transport;
 
-    public AjazzAk820RgbDeviceProvider(AjazzAk820Options options)
-        : base(30.0)
+    public AjazzAk820RgbDeviceProvider(AjazzAk820Options options, ILogger? logger = null)
+        : base(0.0)
     {
         _options = options;
+        _logger = logger;
     }
 
     protected override void InitializeSDK()
     {
         _transport = AjazzAk820Transport.TryOpen();
+        _logger?.Information("AK820 transport open: {Opened}", _transport != null);
     }
 
     protected override IEnumerable<IRGBDevice> LoadDevices()
@@ -27,7 +31,8 @@ public sealed class AjazzAk820RgbDeviceProvider : AbstractRGBDeviceProvider
             yield break;
 
         IDeviceUpdateTrigger updateTrigger = GetUpdateTrigger();
-        AjazzAk820UpdateQueue updateQueue = new(updateTrigger, _transport, _options);
+        AjazzAk820UpdateQueue updateQueue = new(updateTrigger, _transport, _options, _logger);
+        _logger?.Debug("AK820 RGB device loaded");
         yield return new AjazzAk820RgbDevice(new AjazzAk820DeviceInfo(), updateQueue);
     }
 
@@ -38,3 +43,4 @@ public sealed class AjazzAk820RgbDeviceProvider : AbstractRGBDeviceProvider
         _transport = null;
     }
 }
+
